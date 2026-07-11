@@ -49,7 +49,7 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
     # Change output depending on tool call
-    if len(chat.choices[0].message.tool_calls) > 0: # call tool
+    if chat.choices[0].message.tool_calls is not None: # call tool
         if chat.choices[0].message.tool_calls[0].function.name == "Read":
             # Parse arguments
             argument1 = chat.choices[0].message.tool_calls[0].function.arguments

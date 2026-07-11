@@ -2,6 +2,8 @@ import argparse
 import os
 import sys
 
+import re
+
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -51,7 +53,7 @@ def main():
         if chat.choices[0].message.tool_calls[0].function.name == "Read":
             # Parse arguments
             argument1 = chat.choices[0].message.tool_calls[0].function.arguments
-            filepath = argument1[15:] # The better way to do this is likely finding the position of the third `"`
+            filepath = re.findall(r'"(.*?)"', argument1)[1] # This shouldn't throw an error hopefully
 
             with open(filepath, "r") as file:
                 content = file.read()

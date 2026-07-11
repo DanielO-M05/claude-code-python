@@ -46,7 +46,18 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    print(chat.choices[0].message.content)
+    # Change output depending on tool call
+    if len(chat.choices[0].message.tool_calls) > 0: # call tool
+        if chat.choices[0].message.tool_calls[0].function.name == "Read":
+            # Parse arguments
+            argument1 = chat.choices[0].message.tool_calls[0].function.arguments
+            filepath = argument1[15:] # The better way to do this is likely finding the position of the third `"`
+
+            with open(filepath, "r") as file:
+                content = file.read()
+                print(content)
+    else:
+        print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":

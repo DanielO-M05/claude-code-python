@@ -65,7 +65,8 @@ def execute_tool(tool_call):
         command = re.findall(r'"(.*?)"', argument)[1].split(" ")
 
         # run command
-        return subprocess.run(command, capture_output=True)
+        output = subprocess.run(command, capture_output=True)
+        print(output, file=sys.stderr)
 
         
 

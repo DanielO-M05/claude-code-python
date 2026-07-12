@@ -40,23 +40,19 @@ def main():
 def execute_tool(tool_call):
     if tool_call.function.name == "Read":
         # Parse arguments
-        argument1 = tool_call.function.arguments 
-        filepath = re.findall(r'"(.*?)"', argument1)[1] # Could check that len > 0 but whatever
+        argument = tool_call.function.arguments 
+        filepath = re.findall(r'"(.*?)"', argument)[1] # Could check that len > 0 but whatever
 
         with open(filepath, "r") as file:
             content = file.read()
             return content
             
     elif tool_call.function.name == "Write":
-        argument1 = tool_call.function.arguments
-        filepath = re.findall(r'"(.*?)"', argument1)[1]
+        argument = tool_call.function.arguments
+        filepath = re.findall(r'"(.*?)"', argument)[1]
 
-        index = find_nth(argument1, "\"", 7)
-        content = argument1[index+1:-2]
-        content = content.replace("\\", "")
-        # content = re.findall(r'"(.*?)"', argument1)[3] # This is fucking up
-        # input is "arg1": "val1", "arg2": "print("val2")"
-        # Value should be from the 7th quote to the second-to last character
+        index = find_nth(argument, "\"", 7)
+        content = argument[index+1:-2].replace("\\", "") # Note: this will break if the file contents contains a "\"
 
         with open(filepath, "w") as file:
             file.write(content)

@@ -27,8 +27,8 @@ def main():
         
         messages.append(response.choices[0].message) # append response or message?
 
-        if response.choices[0].messsage.tool_calls is None:
-            print(response.choices[0].messsage.content)
+        if response.choices[0].message.tool_calls is None:
+            print(response.choices[0].message.content)
             break
 
         for tool_call in response.choices[0].messsage.tool_calls:

@@ -62,7 +62,7 @@ def execute_tool(tool_call):
         return content
             
     elif tool_call.function.name == "Bash":
-        arguments = json.loads(tool_call, function.arguments)
+        arguments = json.loads(tool_call.function.arguments)
         command = arguments["command"]
 
         output = subprocess.run(command, capture_output=True)

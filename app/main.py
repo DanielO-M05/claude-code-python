@@ -66,6 +66,7 @@ def execute_tool(tool_call):
 
         # run command
         output = subprocess.run(command, capture_output=True)
+        print(command, file=sys.stderr)
         print(output.stdout, file=sys.stderr)
         print(output.stderr, file=sys.stderr)
         return output.stdout

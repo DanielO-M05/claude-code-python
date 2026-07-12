@@ -36,32 +36,26 @@ def main():
             messages.append({"role": "tool",
                             "tool_call_id": tool_call.id,
                             "content": result})
-            
-        
-
-
-    # # Change output depending on tool call
-    # if chat.choices[0].message.tool_calls is not None: # call tool
-    #     if chat.choices[0].message.tool_calls[0].function.name == "Read":
-    #         # Parse arguments
-    #         argument1 = chat.choices[0].message.tool_calls[0].function.arguments
-    #         filepath = re.findall(r'"(.*?)"', argument1)[1] # This shouldn't throw an error hopefully
-
-    #         with open(filepath, "r") as file:
-    #             content = file.read()
-    #             print(content)
-    # else:
-    #     print(chat.choices[0].message.content)
 
 def execute_tool(tool_call):
     if tool_call.function.name == "Read":
-            # Parse arguments
-            argument1 = tool_call.function.arguments
-            filepath = re.findall(r'"(.*?)"', argument1)[1] # This shouldn't throw an error hopefully
+        # Parse arguments
+        argument1 = tool_call.function.arguments 
+        filepath = re.findall(r'"(.*?)"', argument1)[1] # Could check that len > 0 but whatever
 
-            with open(filepath, "r") as file:
-                content = file.read()
-                return content
+        with open(filepath, "r") as file:
+            content = file.read()
+            return content
+            
+    elif tool_call.function.name == "Write":
+        argument1 = tool_call.function.arguments
+        filepath = re.findall(r'"(.*?)"', argument1)[1]
+        content = re.findall(r'"(.*?)"', argument1)[3]
+
+        with open(filepath, "w") as file:
+            file.write(content)
+            # return content?
+            
             
 def call_api(messages):
 
@@ -87,6 +81,26 @@ def call_api(messages):
                         }
                     },
                     "required": ["file_path"]
+                }
+            }
+        },
+        {"type": "function",
+            "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                    "type": "object",
+                    "required": ["file_path", "content"],
+                    "properties": {
+                        "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to"
+                        },
+                        "content": {
+                        "type": "string",
+                        "description": "The content to write to the file"
+                        }
+                    }
                 }
             }
         }],

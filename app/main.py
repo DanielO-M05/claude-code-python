@@ -62,7 +62,7 @@ def execute_tool(tool_call):
             
     elif tool_call.function.name == "Bash":
         argument = tool_call.function.arguments
-        command = re.findall(r'"(.*?)"', argument)[1]
+        command = re.findall(r'"(.*?)"', argument)[1].split(" ")
 
         # run command
         subprocess.run(command, capture_output=True)

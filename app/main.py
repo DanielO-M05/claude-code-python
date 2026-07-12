@@ -4,6 +4,7 @@ import sys
 
 import re
 import subprocess
+import json
 
 from openai import OpenAI
 
@@ -41,39 +42,32 @@ def main():
 def execute_tool(tool_call):
     if tool_call.function.name == "Read":
         # Parse arguments
-        argument = tool_call.function.arguments 
-        filepath = re.findall(r'"(.*?)"', argument)[1] # Could check that len > 0 but whatever
+        arguments = json.loads(tool_call.function.arguments)
+        filepath = arguments["filepath"]
 
         with open(filepath, "r") as file:
             content = file.read()
-            return content
+        
+        return content
             
     elif tool_call.function.name == "Write":
-        argument = tool_call.function.arguments
-        filepath = re.findall(r'"(.*?)"', argument)[1]
+        arguments = json.loads(tool_call.function.arguments)
 
-        index = find_nth(argument, "\"", 7)
-        # TODO: fix this
-        content = argument[index+1:-2].replace("\\", "") # Note: this will break if the file contents contains a "\"
+        filepath = arguments["filepath"]
+        content = arguments["content"]
 
         with open(filepath, "w") as file:
             file.write(content)
-            return content
+
+        return content
             
     elif tool_call.function.name == "Bash":
-        argument = tool_call.function.arguments
-        command = re.findall(r'"(.*?)"', argument)[1].split(" ")
+        arguments = json.loads(tool_call, function.arguments)
+        command = arguments["command"]
 
-        # run command
         output = subprocess.run(command, capture_output=True)
-        # print(command, file=sys.stderr)
-        # print(output.stdout, file=sys.stderr)
-        # print(output.stderr, file=sys.stderr)
-        return output.stdout.decode("utf-8")
 
-        
-
-        
+        return output.stdout.decode("utf-8") # Doesn't handle errors but it's prob fine
 
 def find_nth(text, char, n):
     index = -1

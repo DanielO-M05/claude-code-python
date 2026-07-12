@@ -31,7 +31,7 @@ def main():
             print(response.choices[0].message.content)
             break
 
-        for tool_call in response.choices[0].messsage.tool_calls:
+        for tool_call in response.choices[0].message.tool_calls:
             result = execute_tool(tool_call) # this just returns the file contents rn
             messages.append({"role": "tool",
                             "tool_call_id": tool_call.id,

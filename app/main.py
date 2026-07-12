@@ -54,7 +54,7 @@ def execute_tool(tool_call):
 
         with open(filepath, "w") as file:
             file.write(content)
-            # return content?
+            return content
             
             
 def call_api(messages):

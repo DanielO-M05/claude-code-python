@@ -65,7 +65,9 @@ def execute_tool(tool_call):
         command = re.findall(r'"(.*?)"', argument)[1].split(" ")
 
         # run command
-        subprocess.run(command, capture_output=True)
+        return subprocess.run(command, capture_output=True)
+
+        
 
 def find_nth(text, char, n):
     index = -1

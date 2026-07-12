@@ -66,11 +66,11 @@ def execute_tool(tool_call):
 
         # run command
         output = subprocess.run(command, capture_output=True)
-        print(command, file=sys.stderr)
-        print(output.stdout, file=sys.stderr)
-        print(output.stderr, file=sys.stderr)
+        # print(command, file=sys.stderr)
+        # print(output.stdout, file=sys.stderr)
+        # print(output.stderr, file=sys.stderr)
         return output.stdout.decode("utf-8")
-        # return "Bash output is: " + output.stdout
+
         
 
         

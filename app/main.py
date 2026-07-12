@@ -48,19 +48,47 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # Change output depending on tool call
-    if chat.choices[0].message.tool_calls is not None: # call tool
-        if chat.choices[0].message.tool_calls[0].function.name == "Read":
+    messages=[{"role": "user", "content": args.p}]
+
+    while True:
+        response = chat.choices[0].message
+        messages.append(response)
+
+        if response.tool_calls is None:
+            print(response.content)
+            break
+
+        for tool_call in response.tool_calls:
+            result = execute_tool(tool_call) # this just returns the file contents rn
+            messages.append({"role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": result})
+            
+        
+
+
+    # # Change output depending on tool call
+    # if chat.choices[0].message.tool_calls is not None: # call tool
+    #     if chat.choices[0].message.tool_calls[0].function.name == "Read":
+    #         # Parse arguments
+    #         argument1 = chat.choices[0].message.tool_calls[0].function.arguments
+    #         filepath = re.findall(r'"(.*?)"', argument1)[1] # This shouldn't throw an error hopefully
+
+    #         with open(filepath, "r") as file:
+    #             content = file.read()
+    #             print(content)
+    # else:
+    #     print(chat.choices[0].message.content)
+
+def execute_tool(tool_call):
+    if tool_call.function.name == "Read":
             # Parse arguments
-            argument1 = chat.choices[0].message.tool_calls[0].function.arguments
+            argument1 = tool_call.function.arguments
             filepath = re.findall(r'"(.*?)"', argument1)[1] # This shouldn't throw an error hopefully
 
             with open(filepath, "r") as file:
                 content = file.read()
-                print(content)
-    else:
-        print(chat.choices[0].message.content)
-
+                return content
 
 if __name__ == "__main__":
     main()

@@ -53,6 +53,7 @@ def execute_tool(tool_call):
 
         index = find_nth(argument1, "\"", 7)
         content = argument1[index+1:-2]
+        content = content.replace("\\", "")
         # content = re.findall(r'"(.*?)"', argument1)[3] # This is fucking up
         # input is "arg1": "val1", "arg2": "print("val2")"
         # Value should be from the 7th quote to the second-to last character

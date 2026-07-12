@@ -3,6 +3,7 @@ import os
 import sys
 
 import re
+import subprocess
 
 from openai import OpenAI
 
@@ -52,11 +53,19 @@ def execute_tool(tool_call):
         filepath = re.findall(r'"(.*?)"', argument)[1]
 
         index = find_nth(argument, "\"", 7)
+        # TODO: fix this
         content = argument[index+1:-2].replace("\\", "") # Note: this will break if the file contents contains a "\"
 
         with open(filepath, "w") as file:
             file.write(content)
             return content
+            
+    elif tool_call.function.name == "Bash":
+        argument = tool_call.function.arguments
+        command = re.findall(r'"(.*?)"', argument)[1]
+
+        # run command
+        subprocess.run(command, capture_output=True)
 
 def find_nth(text, char, n):
     index = -1
@@ -111,6 +120,22 @@ def call_api(messages):
                         "description": "The content to write to the file"
                         }
                     }
+                }
+            }
+        },
+        {"type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                    "type": "string",
+                    "description": "The command to execute"
+                    }
+                }
                 }
             }
         }],

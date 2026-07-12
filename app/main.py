@@ -50,12 +50,25 @@ def execute_tool(tool_call):
     elif tool_call.function.name == "Write":
         argument1 = tool_call.function.arguments
         filepath = re.findall(r'"(.*?)"', argument1)[1]
-        content = re.findall(r'"(.*?)"', argument1)[3]
+
+        index = find_nth(argument1, "\"", 7)
+        content = argument1[index+1:-2]
+        # content = re.findall(r'"(.*?)"', argument1)[3] # This is fucking up
+        # input is "arg1": "val1", "arg2": "print("val2")"
+        # Value should be from the 7th quote to the second-to last character
 
         with open(filepath, "w") as file:
             file.write(content)
             return content
-            
+
+def find_nth(text, char, n):
+    index = -1
+    for _ in range(n):
+        # Start searching from the index right after the last found match
+        index = text.find(char, index + 1)
+        if index == -1:
+            return -1  # Returns -1 if the nth instance doesn't exist
+    return index  
             
 def call_api(messages):
 

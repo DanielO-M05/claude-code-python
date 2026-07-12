@@ -69,7 +69,8 @@ def execute_tool(tool_call):
         print(command, file=sys.stderr)
         print(output.stdout, file=sys.stderr)
         print(output.stderr, file=sys.stderr)
-        return "Bash output is: " + output.stdout
+        return output.stdout.decode("utf-8")
+        # return "Bash output is: " + output.stdout
         
 
         
